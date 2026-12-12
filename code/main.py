@@ -78,7 +78,7 @@ def analyze(db, req):
                     sec_rows.append(q[0])
             num = sum(r["numerator"] or 0 for r in sec_rows if not r["settles_on"] or r["settles_on"] <= cutoff)
             den = sum(r["denominator"] or 0 for r in sec_rows if not r["settles_on"] or r["settles_on"] <= cutoff)
-            sec_status = "confirmed" if sec_rows and all(not r["settles_on"] or r["settles_on"] <= cutoff for r in sec_rows) and den else ("pending" if sec_rows else "unavailable")
+            sec_status = "confirmed" if len(sec_rows) == len(ds) and all(r["numerator"] is not None and r["denominator"] and (not r["settles_on"] or r["settles_on"] <= cutoff) for r in sec_rows) and den else ("pending" if sec_rows else "unavailable")
             sec_value = round(100 * num / den, 2) if den else None
             op = req["secondary_operator"]
             limit = float(req["secondary_limit_pct"])
@@ -99,15 +99,16 @@ def analyze(db, req):
             source_refs.extend({"source_id": d["delivery_id"], "detail": f"delivery, spend, and eligible scope evidence for {ad_id}"} for d in ds)
             source_refs.extend({"source_id": x, "detail": f"supports {ad_id} outcome count by {cutoff}"} for x in out_refs)
             source_refs.extend({"source_id": r["report_id"], "detail": f"supports {req['secondary_metric']} rate for {ad_id}"} for r in sec_rows)
-            if primary_value is not None and meets is True:
+            if primary_value is not None and meets is True and sec_status == "confirmed":
                 candidates.append({"scope": s, "ad": ad_id, "ds": ds, "metric": metric, "primary": primary_value,
                                    "spend": spend, "outcomes": outcome_n})
 
     maximize = req["objective"] == "net_value"
-    candidates.sort(key=lambda c: c["primary"], reverse=maximize)
+    candidates.sort(key=lambda c: (c["primary"] / c["spend"] if maximize and c["spend"] > 0 else c["primary"]), reverse=maximize)
     remaining = float(req["budget_usd"])
     allocations = []
     used = set()
+    scope_spent = defaultdict(float)
     for c in candidates:
         if remaining <= 0:
             break
@@ -116,15 +117,18 @@ def analyze(db, req):
             continue
         limits = rows(db, """SELECT * FROM ad_limits.ad_limits WHERE scope_id=? AND ad_id=?
             AND effective_on<=? AND reported_on<=? ORDER BY reported_on DESC""", (key[1], key[0], cutoff, cutoff))
-        cap = float(c["scope"].get("max_spend_usd") or 0)
+        cap = max(0.0, float(c["scope"].get("max_spend_usd") or 0) - scope_spent[key[1]])
         if limits:
             latest = limits[0]
             if latest["max_spend_usd"] is not None:
                 cap = min(cap, float(latest["max_spend_usd"]))
-        amt = min(remaining, cap)
+            if latest["remaining_capacity"] is not None and c["outcomes"] > 0:
+                cap = min(cap, float(latest["remaining_capacity"]) * c["spend"] / c["outcomes"])
+        amt = round(min(remaining, cap), 2)
         if amt > 0:
             allocations.append({"ad_variant_id": c["ad"], "scope": {"scope_id": key[1]}, "allocation_usd": round(amt, 2)})
             remaining -= amt
+            scope_spent[key[1]] += amt
             used.add(key)
 
     creatives, comparisons = [], []
@@ -179,6 +183,13 @@ def main():
     with (DATA / "marketing_requests.csv").open(newline="", encoding="utf-8") as f:
         requests = list(csv.DictReader(f))
     rows_out = [analyze(db, r) for r in requests]
+    trace_path = ROOT / "code" / "evaluation" / "scored_traces.jsonl"
+    with trace_path.open("w", encoding="utf-8") as trace:
+        for request, plan in zip(requests, rows_out):
+            trace.write(json.dumps({"case_id": request["case_id"], "request": request,
+                "evidence_refs": json.loads(plan["evidence_refs_json"]), "plan": plan,
+                "trace_type": "deterministic decision record; not an LLM reasoning trace"},
+                ensure_ascii=False) + "\n")
     fields = ["case_id", "allocations_json", "unallocated_budget_usd", "decision_metrics_json", "creative_recommendations_json", "comparisons_json", "evidence_refs_json", "rationale"]
     with OUT.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
