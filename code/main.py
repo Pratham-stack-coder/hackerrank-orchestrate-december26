@@ -5,6 +5,7 @@ import csv
 import json
 import re
 import sqlite3
+from creative import enrich
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
@@ -163,13 +164,6 @@ def analyze(db, req):
                             "varied": sorted({x["changed_element"] for x in arms}),
                             "held_fixed": sorted({x["held_fixed"] for x in arms}),
                             "finding": "; ".join(findings)})
-    if not comparisons and allocations:
-        comparisons.append({"status": "proposed", "comparison_id": None,
-                            "arms": ["current funded variant", "one creative change"],
-                            "varied": ["one isolated creative element"],
-                            "held_fixed": ["audience", "placement", "offer", "CTA", "spend"],
-                            "decision_rule": f"Adopt the change only if {req['objective']} improves and {req['secondary_metric']} remains within {op} {limit}%."})
-
     rationale = (f"Ranked eligible campaign placements using {req['objective']} and checked {req['secondary_metric']} against {op} {limit}%. "
                  f"Allocated ${float(req['budget_usd'])-remaining:.2f} of ${float(req['budget_usd']):.2f}; unsupported or capped budget remains unallocated. "
                  f"Evidence was limited to records reported by {cutoff}.")
@@ -182,7 +176,8 @@ def main():
     db = connect()
     with (DATA / "marketing_requests.csv").open(newline="", encoding="utf-8") as f:
         requests = list(csv.DictReader(f))
-    rows_out = [analyze(db, r) for r in requests]
+    ads = {a["ad_id"]: a for a in rows(db, "SELECT * FROM ads.ads")}
+    rows_out = [enrich(r, analyze(db, r), ads) for r in requests]
     trace_path = ROOT / "code" / "evaluation" / "scored_traces.jsonl"
     with trace_path.open("w", encoding="utf-8") as trace:
         for request, plan in zip(requests, rows_out):
@@ -192,7 +187,7 @@ def main():
                 ensure_ascii=False) + "\n")
     fields = ["case_id", "allocations_json", "unallocated_budget_usd", "decision_metrics_json", "creative_recommendations_json", "comparisons_json", "evidence_refs_json", "rationale"]
     with OUT.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fields)
+        w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
         w.writeheader(); w.writerows(rows_out)
     print(f"Wrote {len(rows_out)} plans to {OUT}")
 
