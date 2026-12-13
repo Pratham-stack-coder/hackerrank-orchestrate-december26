@@ -1,0 +1,26 @@
+name: Verify campaign solution
+on:
+  push:
+    paths:
+      - 'code/**'
+      - '.github/workflows/verify-submission.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile solution
+        run: python -m compileall -q code
+      - name: Generate scored output
+        run: python code/main.py
+      - name: Verify scored decisions
+        run: python code/evaluation/main.py
+      - name: Verify sample allocations
+        run: python code/evaluation/samples.py
