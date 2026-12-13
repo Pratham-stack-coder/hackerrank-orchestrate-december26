@@ -39,7 +39,7 @@ def main():
                 scope_totals[scope]=scope_totals.get(scope,0.0)+amount
                 eligible=db.execute("SELECT eligible,max_spend_usd FROM case_scopes.case_scopes WHERE case_id=? AND scope_id=?",(row["case_id"],scope)).fetchone()
                 if not eligible or eligible[0] != 1: issues.append(f"ineligible/unknown scope {scope}")
-                if eligible and scope_totals[scope] > float(eligible[1] or 0)+0.01: issues.append(f"scope cap exceeded {scope}")
+                if eligible and eligible[1] is not None and scope_totals[scope] > float(eligible[1])+0.01: issues.append(f"scope cap exceeded {scope}")
                 lim=db.execute("SELECT max_spend_usd FROM ad_limits.ad_limits WHERE scope_id=? AND ad_id=? AND effective_on<=? AND reported_on<=? ORDER BY reported_on DESC LIMIT 1",(scope,ad,req["as_of"],req["as_of"])).fetchone()
                 if lim and lim[0] is not None and amount > float(lim[0])+0.01: issues.append(f"ad cap exceeded {ad}/{scope}")
                 if amount <= 0: issues.append("non-positive allocation")
