@@ -76,6 +76,7 @@ def analyze(db, req):
                 else:
                     outcome_n += rr["count"]
                     out_refs.append(rr["report_id"])
+                if rr and rr["report_id"] not in out_refs:out_refs.append(rr["report_id"])
             sec_rows = []
             for d in ds:
                 q = rows(db, """SELECT * FROM secondary_reports.secondary_reports
@@ -110,7 +111,7 @@ def analyze(db, req):
             if req["objective"]=="net_value":metric["unit_contribution_usd"]=unit_value
             metrics.append(metric)
             source_refs.extend({"source_id": d["delivery_id"], "detail": f"delivery, spend, and eligible scope evidence for {ad_id}"} for d in ds)
-            source_refs.extend({"source_id": x, "detail": f"supports {ad_id} outcome count by {cutoff}"} for x in out_refs)
+            source_refs.extend({"source_id": x, "detail": f"Latest qualifying-outcome snapshot for {ad_id} by {cutoff}; count is used only after settlement."} for x in out_refs)
             source_refs.extend({"source_id": r["report_id"], "detail": f"supports {req['secondary_metric']} rate for {ad_id}"} for r in sec_rows)
             minimum = re.search(r"Require at least (\d+) confirmed outcomes", req["question"])
             enough = not minimum or outcome_n >= int(minimum[1])
@@ -140,7 +141,7 @@ def analyze(db, req):
                 price = float(quotes[0]["max_spend_usd"])
                 if price <= float(req["budget_usd"]) and price <= float(c["scope"]["max_spend_usd"] if c["scope"]["max_spend_usd"] is not None else req["budget_usd"]):
                     c["block_price"] = price
-                    c["projected_outcomes"] = int(price / c["spend"] * c["outcomes"])
+                    c["projected_outcomes"] = math.floor(price * c["outcomes"] / c["spend"] + 1e-10)
                     c["metric"]["projected_outcomes"] = c["projected_outcomes"]
                     blocks.append(c)
         candidates = sorted(blocks, key=lambda c: (-c["projected_outcomes"], c["block_price"], c["ad"]))[:1]
