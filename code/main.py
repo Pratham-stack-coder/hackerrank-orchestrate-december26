@@ -36,7 +36,10 @@ def latest_reports(db, delivery_id, event, as_of):
 def choose_latest(records):
     return records[0] if records else None
 
-def value_per_outcome(req):
+def value_per_outcome(req, ad_id=None):
+    matches = re.findall(r"\$(\d+(?:\.\d+)?) per qualifying unit for (ad_\d+)", req["question"])
+    if matches:
+        return next((float(v) for v, a in matches if a == ad_id), None)
     if req.get("outcome_value_usd") not in (None, ""):
         return float(req["outcome_value_usd"])
     m = re.search(r"\$(\d+(?:\.\d+)?)\s+per qualifying (?:unit|outcome)", req.get("question", ""), re.I)
@@ -85,13 +88,14 @@ def analyze(db, req):
             limit = float(req["secondary_limit_pct"])
             meets = (sec_value <= limit if op == "<=" else sec_value < limit if op == "<" else sec_value >= limit if op == ">=" else sec_value > limit) if sec_value is not None else None
             if req["objective"] == "net_value":
-                unit = value_per_outcome(req) - float(req.get("incentive_cost_usd") or 0)
-                primary_value = round(unit * outcome_n - spend, 2) if settled else None
+                unit_value = value_per_outcome(req, ad_id)
+                unit = (unit_value or 0) - float(req.get("incentive_cost_usd") or 0)
+                primary_value = round(unit * outcome_n - spend, 2) if settled and unit_value is not None else None
                 primary_name, primary_unit = "net_value_usd", "USD"
             else:
                 primary_value = round(spend / outcome_n, 2) if outcome_n and settled else None
                 primary_name, primary_unit = "cost_per_outcome", "USD"
-            metric = {"ad_variant_id": ad_id, "scope": {"scope_id": s["scope_id"]},
+            metric = {"spend_usd": spend, "qualifying_outcomes": outcome_n if settled else None, "ad_variant_id": ad_id, "scope": {"scope_id": s["scope_id"]},
                       "primary": {"name": primary_name, "value": primary_value, "unit": primary_unit,
                                   "status": "confirmed" if settled and primary_value is not None else "pending" if not settled else "unavailable"},
                       "secondary": {"name": req["secondary_metric"], "value": sec_value, "unit": "percent", "status": sec_status,
@@ -100,12 +104,28 @@ def analyze(db, req):
             source_refs.extend({"source_id": d["delivery_id"], "detail": f"delivery, spend, and eligible scope evidence for {ad_id}"} for d in ds)
             source_refs.extend({"source_id": x, "detail": f"supports {ad_id} outcome count by {cutoff}"} for x in out_refs)
             source_refs.extend({"source_id": r["report_id"], "detail": f"supports {req['secondary_metric']} rate for {ad_id}"} for r in sec_rows)
-            if primary_value is not None and meets is True and sec_status == "confirmed":
+            minimum = re.search(r"Require at least (\d+) confirmed outcomes", req["question"])
+            enough = not minimum or outcome_n >= int(minimum[1])
+            if primary_value is not None and meets is True and sec_status == "confirmed" and enough:
                 candidates.append({"scope": s, "ad": ad_id, "ds": ds, "metric": metric, "primary": primary_value,
                                    "spend": spend, "outcomes": outcome_n})
 
     maximize = req["objective"] == "net_value"
     candidates.sort(key=lambda c: (c["primary"] / c["spend"] if maximize and c["spend"] > 0 else c["primary"]), reverse=maximize)
+    if req["objective"] == "max_confirmed_outcomes" and "No partial blocks" in req["question"]:
+        blocks = []
+        for c in candidates:
+            quotes = rows(db, "SELECT * FROM ad_limits.ad_limits WHERE scope_id=? AND ad_id=? AND reported_on<=? AND effective_on<=? ORDER BY reported_on DESC", (c["scope"]["scope_id"], c["ad"], cutoff, cutoff))
+            if quotes and quotes[0]["max_spend_usd"] is not None and c["spend"] > 0:
+                price = float(quotes[0]["max_spend_usd"])
+                if price <= float(req["budget_usd"]) and price <= float(c["scope"]["max_spend_usd"] if c["scope"]["max_spend_usd"] is not None else req["budget_usd"]):
+                    c["block_price"] = price
+                    c["projected_outcomes"] = int(price / c["spend"] * c["outcomes"])
+                    c["metric"]["projected_outcomes"] = c["projected_outcomes"]
+                    blocks.append(c)
+        candidates = sorted(blocks, key=lambda c: (-c["projected_outcomes"], c["block_price"], c["ad"]))[:1]
+    shared = re.findall(r"shared cap published and effective on (\d{4}-\d{2}-\d{2}) (?:was|is) \$(\d+(?:\.\d+)?)", req["question"])
+    shared_limit = next((float(v) for d,v in sorted(shared,reverse=True) if d <= cutoff), float(req["budget_usd"]))
     remaining = float(req["budget_usd"])
     allocations = []
     used = set()
@@ -118,14 +138,16 @@ def analyze(db, req):
             continue
         limits = rows(db, """SELECT * FROM ad_limits.ad_limits WHERE scope_id=? AND ad_id=?
             AND effective_on<=? AND reported_on<=? ORDER BY reported_on DESC""", (key[1], key[0], cutoff, cutoff))
-        cap = max(0.0, float(c["scope"].get("max_spend_usd") or 0) - scope_spent[key[1]])
+        cap = max(0.0, float(c["scope"]["max_spend_usd"] if c["scope"]["max_spend_usd"] is not None else req["budget_usd"]) - scope_spent[key[1]])
         if limits:
             latest = limits[0]
             if latest["max_spend_usd"] is not None:
                 cap = min(cap, float(latest["max_spend_usd"]))
             if latest["remaining_capacity"] is not None and c["outcomes"] > 0:
                 cap = min(cap, float(latest["remaining_capacity"]) * c["spend"] / c["outcomes"])
-        amt = round(min(remaining, cap), 2)
+        amt = round(min(remaining, cap, max(0, shared_limit - sum(a["allocation_usd"] for a in allocations))), 2)
+        if "block_price" in c:
+            amt = c["block_price"] if c["block_price"] <= amt else 0
         if amt > 0:
             allocations.append({"ad_variant_id": c["ad"], "scope": {"scope_id": key[1]}, "allocation_usd": round(amt, 2)})
             remaining -= amt
