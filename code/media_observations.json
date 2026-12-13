@@ -1,0 +1,263 @@
+{
+  "media/postman/api-platform-finserv-guide-4126846444292440.jpg": [
+    {
+      "timestamp_seconds": null,
+      "tag": "finserv",
+      "detail": "PDF cover explicitly says for Financial Services."
+    }
+  ],
+  "media/postman/api-platform-guide-908447204974668.jpg": [
+    {
+      "timestamp_seconds": null,
+      "tag": "general_pdf",
+      "detail": "General API Platform Engineering cover without Financial Services subtitle."
+    }
+  ],
+  "media/ikea/wall-anchoring-general-959169843241535-preview-1881889356124209.jpg": [
+    {
+      "timestamp_seconds": null,
+      "tag": "tilt",
+      "detail": "Tilted white dresser with drawers open beside presenter; no anchoring headline."
+    }
+  ],
+  "media/ikea/free-kit-family-context-1336231831609815.jpg": [
+    {
+      "timestamp_seconds": null,
+      "tag": "anchoring",
+      "detail": "Anchoring furniture keeps homes safer headline; presenter and child; upright dresser."
+    }
+  ],
+  "media/apple/android-trade-in-1059952120380116.jpg": [
+    {
+      "timestamp_seconds": null,
+      "tag": "dark_phone",
+      "detail": "Dark phone front and back hero."
+    }
+  ],
+  "media/apple/iphone-trade-in-1446205074020714.jpg": [
+    {
+      "timestamp_seconds": null,
+      "tag": "silver_phone",
+      "detail": "Light silver phone front and back hero."
+    }
+  ],
+  "media/nike/air-monarch-work-3422506447952881.jpg": [
+    {
+      "timestamp_seconds": null,
+      "tag": "black_shoe",
+      "detail": "All-black shoe including upper and Swoosh."
+    }
+  ],
+  "media/nike/air-monarch-on-and-off-field-1362780035846833.jpg": [
+    {
+      "timestamp_seconds": null,
+      "tag": "white_shoe",
+      "detail": "Light upper and contrasting dark Swoosh."
+    }
+  ],
+  "media/ramp/ai-cost-ownership-2699190287187759.jpg": [
+    {
+      "timestamp_seconds": null,
+      "tag": "ownership",
+      "detail": "AI costs. Clearer ownership. See spend by team, project or key where available."
+    }
+  ],
+  "media/ramp/ai-spend-visibility-29895819873336825.jpg": [
+    {
+      "timestamp_seconds": null,
+      "tag": "provider",
+      "detail": "AI spend changed. Know why. Trace changes by provider and model."
+    }
+  ],
+  "media/chagee/tiramisu-teas-1-1714832280077078-02.jpg": [
+    {
+      "timestamp_seconds": null,
+      "tag": "matcha",
+      "detail": "Two matcha presentations together including green-topped cup."
+    }
+  ],
+  "media/chagee/tiramisu-teas-1-1714832280077078-01.jpg": [
+    {
+      "timestamp_seconds": null,
+      "tag": "oolong",
+      "detail": "Single cocoa-topped Da Hong Pao cup with ingredient inset."
+    }
+  ],
+  "media/dailyobjects/stack-leatherette-fit-and-finish-2566306807184176-03.jpg": [
+    {
+      "timestamp_seconds": null,
+      "tag": "red_hand",
+      "detail": "Real hand holds dark-red case with visible camera cutout."
+    }
+  ],
+  "media/dailyobjects/stack-leatherette-fit-and-finish-2566306807184176-01.jpg": [
+    {
+      "timestamp_seconds": null,
+      "tag": "gallery_cover",
+      "detail": "Gallery cover shows several case colorways: black, blue, red and beige."
+    }
+  ],
+  "media/amul/nashik-scooping-parlour-1931441694681199.jpg": [
+    {
+      "timestamp_seconds": null,
+      "tag": "wrong_address",
+      "detail": "Bottom address names Mahaveer Nagar CIDCO, Waluj Mahanagar, Sambhajinagar Maharashtra 431136, not Panchvati Nashik. Address is below top 76% crop."
+    }
+  ],
+  "media/renault/discover-kangoo-28046608111677272.jpg": [
+    {
+      "timestamp_seconds": null,
+      "tag": "generic_kangoo",
+      "detail": "Artwork says RENAULT KANGOO VAN, without electric trim."
+    }
+  ],
+  "media/renault/kangoo-electric-test-drive-958576530566999.jpg": [
+    {
+      "timestamp_seconds": null,
+      "tag": "electric_kangoo",
+      "detail": "Artwork explicitly says RENAULT KANGOO E TECH ELECTRIC."
+    }
+  ],
+  "media/starbucks/scheduled-pickup-1094349916323568.mp4": [
+    {
+      "timestamp_seconds": 3.333,
+      "tag": "order_ahead",
+      "detail": "Order ahead in the app text beside phone."
+    },
+    {
+      "timestamp_seconds": 6.667,
+      "tag": "pickup_selector",
+      "detail": "Pick the time that works for you with working pickup-time dropdown."
+    }
+  ],
+  "media/samsung/fold8-quick-share-2640137879781161.mp4": [
+    {
+      "timestamp_seconds": 0,
+      "tag": "samsung_intro",
+      "detail": "Cast member on couch beneath SAMSUNG presents."
+    },
+    {
+      "timestamp_seconds": 10.01,
+      "tag": "quick_share",
+      "detail": "Fold screen explicitly labeled Quick Share."
+    }
+  ],
+  "media/att/bring-your-phone-video-1001434886017838.mp4": [
+    {
+      "timestamp_seconds": 2,
+      "tag": "same_phones",
+      "detail": "Same phones. New plan. on blue."
+    },
+    {
+      "timestamp_seconds": 10,
+      "tag": "four_line_price",
+      "detail": "AT&T unlimited starting at $25/mo per line, for 4 lines."
+    }
+  ],
+  "media/lovable/tools-that-fit-15s-2671352843267916.mp4": [
+    {
+      "timestamp_seconds": 0,
+      "tag": "group_chat",
+      "detail": "Original group-chat shift messages."
+    },
+    {
+      "timestamp_seconds": 8,
+      "tag": "schedule",
+      "detail": "Populated This week shift schedule with employees and times."
+    }
+  ],
+  "media/jbl/soundgear-sisters-training-1022795287549995.mp4": [
+    {
+      "timestamp_seconds": 1,
+      "tag": "training",
+      "detail": "Forward-facing outdoor runner with 5K training caption."
+    },
+    {
+      "timestamp_seconds": 33,
+      "tag": "clip_fit",
+      "detail": "Side-on moving wearer with blue open-ear clip."
+    }
+  ],
+  "media/github/automate-release-notes-1123269653856922.mp4": [
+    {
+      "timestamp_seconds": 4,
+      "tag": "automation",
+      "detail": "New automation dialog with Name, Trigger, Time of day, Day of week and Prompt."
+    },
+    {
+      "timestamp_seconds": 11,
+      "tag": "highlights",
+      "detail": "Generated Release notes draft with Highlights heading."
+    }
+  ],
+  "media/stripe/get-paid-without-code-956203527035969.mp4": [
+    {
+      "timestamp_seconds": 22,
+      "tag": "payment_title",
+      "detail": "Purple title card Start selling in minutes with payment links."
+    }
+  ],
+  "media/stripe/share-a-payment-link-1683921193299585.mp4": [
+    {
+      "timestamp_seconds": 23.023,
+      "tag": "checkout",
+      "detail": "Checkout with Card, AU BECS Direct Debit, WeChat and Alipay."
+    }
+  ],
+  "media/cursor/review-agent-work-faster-1594766782215046.mp4": [
+    {
+      "timestamp_seconds": 1.001,
+      "tag": "discussion",
+      "detail": "Green-sweater interview framing without laptop."
+    }
+  ],
+  "media/cursor/demo-first-review-1533986461599660.mp4": [
+    {
+      "timestamp_seconds": 1.001,
+      "tag": "laptop",
+      "detail": "Presenter at visibly open laptop."
+    }
+  ],
+  "media/hersheys/creme-bars-15s-1419606686685883.mp4": [
+    {
+      "timestamp_seconds": 0,
+      "tag": "train_rider",
+      "detail": "Train rider holding Hershey bar; flavor not legible."
+    }
+  ],
+  "media/hersheys/creme-bars-6s-1071196952278470.mp4": [
+    {
+      "timestamp_seconds": 0,
+      "tag": "salted_caramel",
+      "detail": "Salted Caramel Creme wrapper legible in opening frame."
+    }
+  ],
+  "media/amazon/grocery-fiber-staples-1651592216504856.mp4": [
+    {
+      "timestamp_seconds": 6.006,
+      "tag": "solo_counter",
+      "detail": "Solo presenter at kitchen counter holding mug."
+    }
+  ],
+  "media/amazon/grocery-feeding-a-household-1075967455322605.mp4": [
+    {
+      "timestamp_seconds": 6.006,
+      "tag": "meal_table",
+      "detail": "Several people at shared meal table."
+    }
+  ],
+  "media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4": [
+    {
+      "timestamp_seconds": 2,
+      "tag": "postal_booth",
+      "detail": "Live presenter holds purple Send a free gift secretly board beneath Postal Service sign."
+    }
+  ],
+  "media/cadbury/secret-santa-shushing-santa-10s-4489686971290814.mp4": [
+    {
+      "timestamp_seconds": 0.8,
+      "tag": "silent_graphic",
+      "detail": "Graphic gift promise and Search Cadbury Secret Santa line in first second; no live presenter."
+    }
+  ]
+}
