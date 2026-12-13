@@ -1,26 +1,31 @@
-# Campaign recommendation agent
+# Campaign decision agent
 
-This is a deterministic Python baseline for the December 2026 Orchestrate dataset. It reads the scored request CSV and the supplied SQLite reports, creates budget recommendations, and writes `output.csv` at the repository root.
+Python 3.10+; standard library only. From the challenge repository root with the supplied dataset directory:
 
-## Run
+```bash
+python3 code/build_submission.py
+```
 
-From the repository root:
+This generates output.csv through the agent API, runs the scored evaluator and sample allocation regression, builds code.zip and chat_transcript.zip, then extracts code.zip into a temporary directory and verifies byte-identical regeneration with the supplied dataset.
+
+For individual steps:
 
 ```bash
 python3 code/main.py
 python3 code/evaluation/main.py
+python3 code/evaluation/samples.py
 ```
 
-Python 3.10+ is recommended. The implementation uses only the standard library.
+The agent retrieves campaign briefs, eligible scopes, cutoff-visible outcome and secondary reports, current signed limits, completed comparisons and requested benchmark extracts. Media observations are recorded in media_observations.json from direct static-image inspection and timestamped video frames. Served windows come from video_segment_metrics, so a feature elsewhere in a master video does not qualify a shorter cut.
 
-## Implementation notes
+Funding requires settled qualifying outcomes, the secondary constraint and current placement clearance. Scope, ad and local fulfillment caps apply. Full-booking forecasts round projected outcomes down; signed contribution terms override generic values for the relevant reservation. Proposed test costs include both arms and setup; capacity, delivery and reporting time determine whether a quoted slot is feasible. Test estimates do not reduce rollout balance.
 
-The generator filters deliveries by campaign, scope, delivery date, and reporting cutoff. It joins qualifying outcome and secondary-metric reports, ranks placements using the requested objective, honors case scope eligibility and current ad spend caps, and leaves budget unallocated when results are pending, limits fail, or spend capacity is insufficient. It also reports completed comparisons when their delivery arms are in the request's eligible scopes and proposes a one-element test when no completed comparison is available.
+Completed comparisons report both arms and avoid assigning causal credit beyond the documented isolated change. The independent evaluator recomputes counts, rates, settlement, caps, capacity, test arithmetic and execution-record consistency. Passing these checks does not guarantee official acceptance, optimal marketing performance or statistical significance.
 
-The evaluator performs deterministic checks for row coverage, JSON validity, budget reconciliation, case-scope eligibility, and scope/ad spend caps. A PASS means those checks found no issue; it does not establish that every recommendation is optimal or that all creative, forecasting, and measurement nuances have been independently reviewed.
+Runtime model calls, tokens and model cost are zero. Development used assistant tools and visual inspection; development token usage is unavailable. Scored execution records are not coding-session exports.
 
-The generator makes no model/API calls. Its report therefore records zero model calls and zero run-time model tokens/cost. Coding-session token usage and an Antigravity session trace must be exported by the participant's coding tool if required by the challenge.
+## Transcript limitation
 
-## Sample allocation regression checks
+The local coding environment disconnected before the final build. Complete native coding-session exports and the earlier local log are unavailable to a remote build. The packager preserves any existing local log, adds an explicitly labeled build summary, and includes an honest missing-export disclosure. It does not invent a transcript. If you can export the completed coding sessions, stage their public prompts/responses/tool activity and replace the disclosure before final submission. Exclude private reasoning, credentials and unrelated history.
 
-Run python3 code/evaluation/samples.py to compare allocations and unallocated budgets against all 37 worked examples. The corrected allocator matches 37/37. This does not test creative content, statistical inference, or test feasibility. The scored generator also writes deterministic decision records to evaluation/scored_traces.jsonl. These are execution records, not coding-session exports.
+The verification workflow does not upload generated files or session artifacts. Generated submissions and logs remain outside version control.
