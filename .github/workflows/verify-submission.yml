@@ -18,9 +18,5 @@ jobs:
           python-version: '3.12'
       - name: Compile solution
         run: python -m compileall -q code
-      - name: Generate scored output
-        run: python code/main.py
-      - name: Verify scored decisions
-        run: python code/evaluation/main.py
-      - name: Verify sample allocations
-        run: python code/evaluation/samples.py
+      - name: Build archives and verify clean reproduction
+        run: python code/build_submission.py
