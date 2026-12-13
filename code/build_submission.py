@@ -8,6 +8,8 @@ def main():
     run(ROOT/'code/main.py')
     run(ROOT/'code/evaluation/main.py')
     run(ROOT/'code/evaluation/samples.py')
+    assert all(r['allocation_match'] for r in json.loads((ROOT/'code/evaluation/sample_results.json').read_text())), 'Sample allocation regression'
+    run(ROOT/'code/evaluation/semantic.py')
     ev=ROOT/'code/evaluation'
     (ev/'usage_report.md').write_text('# Scored run usage\n\nModel/API calls: 0. Input tokens: 0. Output tokens: 0. Runtime model cost: USD 0.\n\nThe scored generator is deterministic Python using SQLite and cached creative observations. Development used ChatGPT tools including visual inspection. Development tokens and costs are unavailable and are not represented as zero. Execution records are deterministic records, not hidden reasoning or coding-session exports.\n')
     hashes={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ROOT/'dataset').rglob('*')) if p.is_file()}
